@@ -754,12 +754,13 @@ var aust=document.createElement('style');aust.textContent=`
 .au a:focus-visible{outline:2px solid #8BD3E6;outline-offset:3px}
 `;document.head.appendChild(aust);
 function auName(t,k){var x=TRACKS[t]||[0,'audio'];return '<b>'+t+'</b> ('+x[0]+' minutes'+(k&&x[1]==='video'?', video':'')+')'}
+function auSlug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function audioBlock(list){if(!list||!list.length)return '';
   var kind=list.every(function(t){return (TRACKS[t]||[])[1]==='video'})?'guided video':'guided practice';
   var one=list.length===1?'If you\'d like a '+kind+', '+auName(list[0],false)+' fits today.':'If you\'d like a guided practice, '+auName(list[0],true)+' and '+auName(list[1],true)+' both fit today.';
-  var where=AUDIO_URL?'<a href="'+AUDIO_URL+'" target="_blank" rel="noopener">Open the CALM journey resources</a>':(list.length===1?'You\'ll find it':'You\'ll find them')+' under Resources in this journey.';
+  var where=AUDIO_URL?list.map(function(t){return '<a href="'+AUDIO_URL+'#'+auSlug(t)+'" target="_blank" rel="noopener">'+((TRACKS[t]||[])[1]==='video'?'Watch ':'Listen to ')+t+'</a>'}).join('<br>'):(list.length===1?'You\'ll find it':'You\'ll find them')+' under Resources in this journey.';
   return '<div class="au rise"><span class="au-w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div><p>'+one+'</p><p>'+where+'</p></div></div>'}
-var AUDIO={1:['Grounding Reset Between Demands'],2:['A Pause in Amplified Moments'],3:['Body Anchor and Mountain Meditation'],4:['Havening'],5:['Orient to the Present'],6:['NSDR Release','Settle the Mind'],7:['Notice the Win']};
+var AUDIO={1:['Grounding Reset Between Demands'],2:['Settle Before the Next Step'],3:['NSDR Release'],4:['A Pause in Amplified Moments'],5:['Body Anchor and Mountain Meditation'],6:['NSDR Release'],7:['Grounding Reset Between Demands']};
 CALM.config({key:'bn.calm.reset.v1',unit:'Day',unitLower:'day',h1:'7 Day Reset',sub:'10 minutes a day',code:'RESET',paced:true,named:true,countWord:'days',
   lead:function(){return 'Each day you\'ll check in, learn 1 small idea, practice it, and take a short challenge into real life. By Day 7 you\'ll have built your own Personal CALM Reset Plan.'},
   leadDone:function(){return 'You\'ve finished all 7 days. Your Personal CALM Reset Plan is saved on this device for 30 days, and every day is open to revisit.'},
