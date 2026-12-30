@@ -314,6 +314,7 @@ div.mod.planned{cursor:default}
 
 /* long product titles (CALM Introduction Course) stay clear of the hero spark on phones */
 @media (max-width:879px){.homev h1.long{font-size:clamp(30px,9.2vw,44px);line-height:1}}
+@media (max-width:879px){.homev h1.long small{font-size:.44em;margin-top:8px}}
 </style></head>
 <body class="is-home">
 <div id="app"><div class="glow a"></div><div class="glow b"></div><div class="glow c"></div><canvas id="amb"></canvas>
@@ -734,6 +735,31 @@ window.CALM={module:function(m){mods.push(m)},config:function(o){for(var k in o)
 <script>
 /* CALM 7 Day Reset: shared config and the daily frame (check in, follow-up, challenge, check out). */
 (function(){
+/* Guided audio suggestions. The tracks live as resources inside the journey, so each suggestion names the track and points to the journey's Resources.
+   AUDIO_URL: the journey's Resources page. Leave it empty until it's known; the suggestion then says where to find the track without a link. */
+var AUDIO_URL='https://brainnovationnetwork.com/calm-journey-resources/';
+var TRACKS={'A Pause in Amplified Moments':[5,'audio'],'Body Anchor and Mountain Meditation':[7,'audio'],'Deep Rest and Re-entry':[15,'audio'],'Focus':[6,'audio'],
+ 'From Stuck to Started':[11,'audio'],'Grounding Reset Between Demands':[4,'audio'],'Havening':[6,'audio'],'NSDR Release':[11,'video'],'Notice the Win':[10,'audio'],
+ 'Orient to the Present':[7,'audio'],'Re-engage Your Brain':[11,'audio'],'Reconnect With What Matters':[10,'video'],'Settle Before the Next Step':[6,'audio'],
+ 'Settle the Mind':[11,'audio'],'Energize':[4,'audio'],'Neuronic Glow':[9,'audio']};
+var aust=document.createElement('style');aust.textContent=`
+.au{display:flex;gap:18px;align-items:center;max-width:600px;margin-top:26px;padding:18px 20px;background:#14294c;border-radius:4px}
+.au-w{display:flex;align-items:flex-end;gap:4px;height:34px;flex:none}
+.au-w i{display:block;width:5px;border-radius:99px;background:linear-gradient(0deg,#407EC9,#8BD3E6)}
+.au-w i:nth-child(1){height:40%}.au-w i:nth-child(2){height:75%}.au-w i:nth-child(3){height:100%;background:linear-gradient(0deg,#6DCDB8,#bfeadf)}.au-w i:nth-child(4){height:60%}.au-w i:nth-child(5){height:30%}
+.au p{margin:0;font-size:17px;line-height:1.5;color:var(--ink2,rgba(255,255,255,.82))}
+.au p b{color:#fff;font-weight:500;white-space:nowrap}
+.au p+p{margin-top:6px}
+.au a{color:#8BD3E6;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.au a:focus-visible{outline:2px solid #8BD3E6;outline-offset:3px}
+`;document.head.appendChild(aust);
+function auName(t,k){var x=TRACKS[t]||[0,'audio'];return '<b>'+t+'</b> ('+x[0]+' minutes'+(k&&x[1]==='video'?', video':'')+')'}
+function audioBlock(list){if(!list||!list.length)return '';
+  var kind=list.every(function(t){return (TRACKS[t]||[])[1]==='video'})?'guided video':'guided practice';
+  var one=list.length===1?'If you\'d like a '+kind+', '+auName(list[0],false)+' fits today.':'If you\'d like a guided practice, '+auName(list[0],true)+' and '+auName(list[1],true)+' both fit today.';
+  var where=AUDIO_URL?'<a href="'+AUDIO_URL+'" target="_blank" rel="noopener">Open the CALM journey resources</a>':(list.length===1?'You\'ll find it':'You\'ll find them')+' under Resources in this journey.';
+  return '<div class="au rise"><span class="au-w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div><p>'+one+'</p><p>'+where+'</p></div></div>'}
+var AUDIO={1:['Grounding Reset Between Demands'],2:['A Pause in Amplified Moments'],3:['Body Anchor and Mountain Meditation'],4:['Havening'],5:['Orient to the Present'],6:['NSDR Release','Settle the Mind'],7:['Notice the Win']};
 CALM.config({key:'bn.calm.reset.v1',unit:'Day',unitLower:'day',h1:'7 Day Reset',sub:'10 minutes a day',code:'RESET',paced:true,named:true,countWord:'days',
   lead:function(){return 'Each day you\'ll check in, learn 1 small idea, practice it, and take a short challenge into real life. By Day 7 you\'ll have built your own Personal CALM Reset Plan.'},
   leadDone:function(){return 'You\'ve finished all 7 days. Your Personal CALM Reset Plan is saved on this device for 30 days, and every day is open to revisit.'},
@@ -796,11 +822,11 @@ window.RESET={
     var out=[];var c=CH[n];
     if(c)out.push({id:'challenge',stage:'Challenge',
       html:'<div class="txt"><h2 class="rise">Today\'s challenge: '+c.title.toLowerCase()+'</h2><p class="lead rise">'+c.text+'</p><p class="rs-say rise">"'+c.say+'"</p>'+
-        '<p class="soft rise" style="margin-top:18px">Tomorrow starts by asking how it went. There\'s no wrong answer to that either.</p></div>'});
+        '<p class="soft rise" style="margin-top:18px">Tomorrow starts by asking how it went. There\'s no wrong answer to that either.</p>'+audioBlock(AUDIO[n])+'</div>'});
     out.push({id:'out',stage:'Check out',hint:'Choose 1 to 5',go:'Finish day',
       html:'<div class="txt"><h2 class="rise">After today\'s practice</h2><p class="lead rise">What is your current state now?</p>'+
         '<div class="rise">'+scale()+'</div>'+
-        '<p class="soft rs-note" aria-live="polite" style="min-height:3.4em"></p></div>',
+        '<p class="soft rs-note" aria-live="polite" style="min-height:3.4em"></p>'+(c?'':audioBlock(AUDIO[n]))+'</div>',
       enter:function(el,api){var nt=el.querySelector('.rs-note');
         wireScale(el,api,'rs.out'+n,function(v){var a=api.get('rs.in'+n,0);
           nt.textContent=(a?'You started at '+a+' and you\'re at '+v+' now. ':'')+(note||'The goal isn\'t necessarily to feel calmer. It\'s to become more aware of where you are.')})}});
